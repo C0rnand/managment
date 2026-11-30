@@ -13,17 +13,17 @@ const ITERATIONS = [
     label: "Modul 2",
     title: "Databáza produktov a objednávok",
     description:
-      "Supabase (PostgreSQL) integrácia pre produkty a objednávky je pripravená v kóde – po pripojení databázy appka automaticky začne čítať a zapisovať reálne dáta namiesto dočasných mock dát.",
-    status: "Pripravené na pripojenie",
-    statusTone: "ready" as const,
+      "Supabase (PostgreSQL) databáza pre produkty a objednávky je pripojená – appka číta produkty a ukladá objednávky do reálnej databázy namiesto dočasných mock dát.",
+    status: "Hotovo",
+    statusTone: "done" as const,
   },
   {
     label: "Modul 3",
     title: "Autentifikácia a administrácia",
     description:
       "Implementácia autentifikácie a administrátorského rozhrania pre správu objednávok.",
-    status: "Plánované",
-    statusTone: "planned" as const,
+    status: "Hotovo",
+    statusTone: "done" as const,
   },
 ];
 

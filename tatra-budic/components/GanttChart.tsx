@@ -64,6 +64,14 @@ export default function GanttChart() {
       ? formatRange(addDays(task5.end, 1), addDays(task6.start, -1))
       : null;
 
+  // rezerva pred záverečným testovaním: voľné dni medzi #7 a #8 (ak #7 skončila skôr, než plán počítal)
+  const task7 = TASKS.find((task) => task.id === 7);
+  const task8 = TASKS.find((task) => task.id === 8);
+  const reserve =
+    task7 && task8 && dayIndex(task8.start) - dayIndex(task7.end) > 1
+      ? formatRange(addDays(task7.end, 1), addDays(task8.start, -1))
+      : null;
+
   return (
     <section id="gantt" className="bg-forest-50 py-24">
       <div className="mx-auto max-w-6xl px-6 sm:px-8">
@@ -232,6 +240,7 @@ export default function GanttChart() {
             Kritická cesta: {CRITICAL_PATH.map((id) => `#${id}`).join(" → ")}. Úloha #3 (návrh
             databázy) beží súbežne s #2 a projekt nepredlžuje, aj keby trvala dlhšie.
             {gap ? ` Medzi #5 a #6 je v pláne prestávka (${gap}), ktorú zatiaľ neobsadzuje žiadna úloha.` : ""}
+            {reserve ? ` Medzi #7 a #8 je rezerva (${reserve}).` : ""}
           </p>
         </Reveal>
       </div>

@@ -85,7 +85,7 @@ tatra-budic/
 │   └── schema.sql               # návrh DB schémy (PostgreSQL)
 ├── lib/
 │   ├── businessCaseContent.ts   # zdroj textov pre PDF 5. zadania (business case, štúdia uskutočniteľnosti, rozhodnutie no-go); web ich nepoužíva
-│   ├── db.ts                    # dátová vrstva – pripravená na napojenie DB
+│   ├── db.ts                    # dátová vrstva – Supabase (PostgreSQL); bez prístupových premenných beží na mock dátach
 │   ├── financeContent.ts        # zdroj čísel pre PDF 6. zadania (finančná analýza); sumy sa dopočítavajú z konštánt; web ich nepoužíva
 │   ├── riskContent.ts           # zdroj údajov pre PDF 7. zadania (8 rizík, matica 5×5); skóre P×D sa dopočítava; web ich nepoužíva
 │   └── schedule.ts              # JEDINÝ zdroj harmonogramu (úlohy, dátumy, stav) – používa ho Gantt aj údaje pre PDF zadaní
@@ -146,18 +146,17 @@ npm run lint    # ESLint kontrola
   - **Ako meriame úspech** – 3 KPI karty v dashboard štýle (pozri sekciu 9)
   - **SWOT analýza** *(nové)* – 4 kvadranty (Silné/Slabé stránky, Príležitosti,
     Hrozby), každý so 4 konkrétnymi bodmi k projektu TABU
-  - **Ganttov diagram** *(aktualizované: stav k 23. 11. 2026)* – 8 úloh od
+  - **Ganttov diagram** *(aktualizované: stav k 30. 11. 2026)* – 8 úloh od
     základného webu po testovanie a nasadenie, vyznačená kritická cesta,
-    pôvodné termíny posunutých úloh (tenká čiara) a značka „Stav k 23. 11.“.
-    Diagram ukazuje projekt tak, akoby bolo k 23. 11. 2026 hotové všetko
-    (úlohy #1 – #6 vrátane pripojenia databázy); zostávajú #7 a #8. Po cvičení
-    9. 11. sa databáza pripája až 23. 11., preto sú úlohy #6 – #8 posunuté
-    o ≈ 2 týždne a projekt končí 15. 12. 2026 (pôvodne 1. 12. 2026). Všetky
-    dátumy a stavy sú na jednom mieste v `lib/schedule.ts` (konštanta
-    `STATUS_DATE`); skutočný dnešný stav sa vráti zmenou `STATUS_DATE` a stavu
-    úlohy #6 na `current`. Gantt aj údaje pre PDF (business case), ktoré z harmonogramu
-    čerpajú čísla (počet hotových úloh, posun konca, zostávajúce dni), sa po
-    zmene prepočítajú samé.
+    pôvodné termíny posunutých úloh (tenká čiara) a značka „Stav k 30. 11.“.
+    Hotové sú úlohy #1 – #7 (vrátane pripojenia databázy a administrátorského
+    panela); zostáva #8 a pred ním je rezerva 1. – 7. 12. Po cvičení 9. 11. sa
+    databáza pripájala až 23. 11., preto sú úlohy #6 – #8 posunuté o ≈ 2 týždne
+    a projekt končí 15. 12. 2026 (pôvodne 1. 12. 2026). Všetky dátumy a stavy
+    sú na jednom mieste v `lib/schedule.ts` (konštanta `STATUS_DATE` a `status`
+    jednotlivých úloh); Gantt sa po zmene prepočíta sám. PDF zadaní v `public/`
+    sú statické súbory a po zmene harmonogramu sa samy neprepíšu (PDF 5. zadania
+    platí k 23. 11. 2026).
   - **PDF k zadaniam 5 – 7** *(`components/PdfDownloads.tsx`)* – na webe je
     pre 5. zadanie (Business case a uskutočniteľnosť), 6. zadanie (Finančná
     analýza) a 7. zadanie (Analýza rizík) len po jednom tlačidle
@@ -253,14 +252,14 @@ výkon stránky. Riešenie:
 
 ## 8. Databáza
 
-`lib/db.ts` má **pripravený reálny zápis do Supabase** (PostgreSQL) – kód pre
-`getProducts()`, `createOrder()` aj `getOrders()` je plne funkčný a začne
-čítať a zapisovať priamo do Supabase databázy hneď, ako budú nastavené
-prístupové premenné (pozri nižšie). **Databázu zatiaľ nemáme pripojenú** (plánované pripojenie: 23. 11. 2026 –
-pozri Ganttov diagram na webe) – appka preto momentálne beží na dátovom
-úložisku v pamäti (mock dáta pre 3 produkty – Classic/Exotic/Tropical), takže
-nikdy nepadne, len nič trvalo neuloží. Presne toto je náplň **Modulu 2** v sekcii "Realizácia projektu" na
-webe.
+`lib/db.ts` číta a zapisuje do **Supabase** (PostgreSQL) – `getProducts()`,
+`createOrder()` aj `getOrders()` pracujú priamo s databázou. **Databáza je
+pripojená** (od 23. 11. 2026 – pozri Ganttov diagram na webe), takže appka
+číta produkty a ukladá objednávky do Supabase. Ak by chýbali prístupové
+premenné (napr. v novom prostredí), appka sa vráti na dátové úložisko v pamäti
+(mock dáta pre 3 produkty – Classic/Exotic/Tropical) – nikdy nepadne, len nič
+trvalo neuloží. Pripojenie databázy bolo náplňou **Modulu 2** v sekcii
+"Realizácia projektu" na webe.
 
 ### Návrh schémy (`database/schema.sql`)
 
@@ -286,7 +285,7 @@ CREATE TABLE orders (
 );
 ```
 
-### Pripojenie Supabase (kód je už hotový, len treba databázu pripojiť)
+### Pripojenie Supabase (postup pre nové prostredie alebo nový Supabase projekt)
 
 **Cez Vercel integráciu (odporúčané – netreba ručne kopírovať kľúče):**
 

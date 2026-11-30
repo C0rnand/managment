@@ -9,6 +9,11 @@
  * v `baseline` – diagram potom sám ukáže, o koľko sa úloha posunula. Dátumy sa píšu ako
  * "RRRR-MM-DD" a `end` je POSLEDNÝ deň úlohy (vrátane). Rovnako zmeň STATUS_DATE, keď
  * aktualizuješ stav (zvislá čiara „Stav k …“ v diagrame).
+ *
+ * Pozor: PDF zadaní v public/ sú statické snímky a po zmene tohto súboru sa samy neprepíšu.
+ * PDF 5. zadania platí k 23. 11. 2026 a texty v lib/businessCaseContent.ts sú na tento stav
+ * viazané (napr. „zostáva administrátorský panel“), takže ich treba pred novým generovaním PDF
+ * prejsť.
  */
 
 export type TaskStatus = "done" | "current" | "planned";
@@ -34,12 +39,11 @@ export interface ScheduleTask extends DateRange {
 }
 
 /**
- * Dátum, ku ktorému platí stav úloh (v diagrame zvislá čiara „Stav k …“). Teraz 23. 11. 2026:
- * diagram ukazuje projekt, akoby bolo hotové všetko po tento dátum (úlohy #1 – #6, vrátane
- * pripojenia databázy). Ak chceš ukázať skutočný dnešný stav, vráť sem dnešný dátum a úlohe #6
- * nastav `status: "current"`.
+ * Dátum, ku ktorému platí stav úloh (v diagrame zvislá čiara „Stav k …“). Teraz 30. 11. 2026:
+ * hotové sú úlohy #1 – #7 (vrátane pripojenia databázy a administrátorského panela), zostáva
+ * #8 Testovanie a nasadenie. Pri ďalšej aktualizácii zmeň tento dátum a `status` úloh nižšie.
  */
-export const STATUS_DATE = "2026-11-23";
+export const STATUS_DATE = "2026-11-30";
 
 export const TASKS: ScheduleTask[] = [
   {
@@ -106,11 +110,11 @@ export const TASKS: ScheduleTask[] = [
     id: 7,
     name: "Administrátorský panel",
     description:
-      "Implementácia zabezpečeného rozhrania pre správu produktov, prebiehajúca čiastočne mimo hlavného vývoja pre zákazníkov.",
+      "Implementácia zabezpečeného rozhrania pre správu produktov, realizovaná čiastočne mimo hlavného vývoja pre zákazníkov.",
     start: "2026-11-24",
-    end: "2026-12-07",
-    status: "planned",
-    note: "nadväzuje na #6",
+    end: "2026-11-30",
+    status: "done",
+    note: "nadväzuje na #6 · admin panel funkčný",
     baseline: { start: "2026-11-09", end: "2026-11-23" },
   },
   {
