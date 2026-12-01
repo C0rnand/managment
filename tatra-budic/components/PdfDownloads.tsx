@@ -1,7 +1,7 @@
 import Reveal from "./Reveal";
 
 /**
- * Zadania 5 – 7 (Business case, Finančná analýza, Analýza rizík) sa na webe
+ * Zadania 5 – 9 (Business case, Finančná analýza, Analýza rizík, Komunikačný plán, Marketing) sa na webe
  * zobrazujú už len ako tlačidlá na hotové PDF. Súbory PDF ležia v /public a
  * obsluhuje ich priamo Vercel na adrese /<názov>.pdf.
  */
@@ -20,6 +20,16 @@ const DOWNLOADS = [
     label: "7. zadanie",
     title: "Analýza rizík",
     href: "/TABU-7-zadanie-analyza-rizik.pdf",
+  },
+  {
+    label: "8. zadanie",
+    title: "Komunikačný plán",
+    href: "/TABU-8-zadanie-komunikacny-plan.pdf",
+  },
+  {
+    label: "9. zadanie",
+    title: "Marketing",
+    href: "/TABU-9-zadanie-marketing.pdf",
   },
 ];
 

@@ -73,7 +73,7 @@ tatra-budic/
 │   ├── HeroVideo.tsx            # <video> vrstva hero sekcie (client, rešpektuje reduced motion)
 │   ├── KPISection.tsx           # "Ako meriame úspech" – 3 KPI dashboard karty
 │   ├── MountainBackground.tsx   # dekoratívne SVG pozadie hôr (KPI sekcia)
-│   ├── PdfDownloads.tsx         # tlačidlá „Otvoriť PDF“ pre zadania 5 – 7 (Business case, Finančná analýza, Analýza rizík)
+│   ├── PdfDownloads.tsx         # tlačidlá „Otvoriť PDF“ pre zadania 5 – 9 (Business case, Finančná analýza, Analýza rizík, Komunikačný plán, Marketing)
 │   ├── Ponuka.tsx               # "Naša ponuka" – 3 príchute (Classic/Exotic/Tropical)
 │   ├── ProductSection.tsx       # prezentácia produktu (zloženie, cena)
 │   ├── Reveal.tsx               # scroll-reveal wrapper (IntersectionObserver)
@@ -85,6 +85,8 @@ tatra-budic/
 │   └── schema.sql               # návrh DB schémy (PostgreSQL)
 ├── lib/
 │   ├── businessCaseContent.ts   # zdroj textov pre PDF 5. zadania (business case, štúdia uskutočniteľnosti, rozhodnutie no-go); web ich nepoužíva
+│   ├── communicationContent.ts  # zdroj textov pre PDF 8. zadania (zainteresované strany, spôsob komunikácie, komunikačná matica); web ich nepoužíva
+│   ├── marketingContent.ts      # zdroj textov pre PDF 9. zadania (cieľová skupina, marketingová stratégia, grafický výstup, guerilla); web ich nepoužíva
 │   ├── db.ts                    # dátová vrstva – Supabase (PostgreSQL); bez prístupových premenných beží na mock dátach
 │   ├── financeContent.ts        # zdroj čísel pre PDF 6. zadania (finančná analýza); sumy sa dopočítavajú z konštánt; web ich nepoužíva
 │   ├── riskContent.ts           # zdroj údajov pre PDF 7. zadania (8 rizík, matica 5×5); skóre P×D sa dopočítava; web ich nepoužíva
@@ -94,6 +96,8 @@ tatra-budic/
 │   ├── TABU-5-zadanie-business-case.pdf  # PDF 5. zadania – otvára ho tlačidlo v sekcii Zadania
 │   ├── TABU-6-zadanie-financna-analyza.pdf  # PDF 6. zadania – otvára ho tlačidlo v sekcii Zadania
 │   ├── TABU-7-zadanie-analyza-rizik.pdf  # PDF 7. zadania (A4 na šírku) – otvára ho tlačidlo v sekcii Zadania
+│   ├── TABU-8-zadanie-komunikacny-plan.pdf  # PDF 8. zadania (A4 na šírku) – otvára ho tlačidlo v sekcii Zadania
+│   ├── TABU-9-zadanie-marketing.pdf  # PDF 9. zadania (A4 na šírku) – otvára ho tlačidlo v sekcii Zadania
 │   ├── cans/
 │   │   ├── classic.webp         # produktová fotka – Tatra Budič Classic (bez pozadia)
 │   │   ├── exotic.webp          # produktová fotka – Tatra Budič Exotic (bez pozadia)
@@ -157,12 +161,13 @@ npm run lint    # ESLint kontrola
     jednotlivých úloh); Gantt sa po zmene prepočíta sám. PDF zadaní v `public/`
     sú statické súbory a po zmene harmonogramu sa samy neprepíšu (PDF 5. zadania
     platí k 23. 11. 2026).
-  - **PDF k zadaniam 5 – 7** *(`components/PdfDownloads.tsx`)* – na webe je
+  - **PDF k zadaniam 5 – 9** *(`components/PdfDownloads.tsx`)* – na webe je
     pre 5. zadanie (Business case a uskutočniteľnosť), 6. zadanie (Finančná
-    analýza) a 7. zadanie (Analýza rizík) len po jednom tlačidle
-    **„Otvoriť PDF“**; samotný text zadaní je v PDF súboroch v `public/`
-    (`TABU-5-zadanie-business-case.pdf`, `TABU-6-zadanie-financna-analyza.pdf`,
-    `TABU-7-zadanie-analyza-rizik.pdf`). Súbory musia v `public/` ostať,
+    analýza), 7. zadanie (Analýza rizík), 8. zadanie (Komunikačný plán) a 9. zadanie
+    (Marketing) len po jednom tlačidle **„Otvoriť PDF“**; samotný text zadaní je v PDF
+    súboroch v `public/` (`TABU-5-zadanie-business-case.pdf`,
+    `TABU-6-zadanie-financna-analyza.pdf`, `TABU-7-zadanie-analyza-rizik.pdf`,
+    `TABU-8-zadanie-komunikacny-plan.pdf`, `TABU-9-zadanie-marketing.pdf`). Súbory musia v `public/` ostať,
     inak tlačidlo vedie na chybu 404.
     - 5. zadanie – problém, ciele, cieľová skupina, konkurencia, štúdia
       uskutočniteľnosti; **rozhodnutie tímu: výrobu a predaj skutočného nápoja
@@ -174,10 +179,21 @@ npm run lint    # ESLint kontrola
     - 7. zadanie – 8 rizík špecifických pre náš web, kód a tím, každé
       s pravdepodobnosťou, dopadom (1–5), prioritou P × D, stratégiou riešenia
       a zodpovedným členom, plus matica 5 × 5 pred opatreniami a po nich.
+    - 8. zadanie – komunikačný plán: 6 zainteresovaných strán (úloha, význam,
+      záujem), spôsob internej a externej komunikácie vrátane eskalácie
+      a zastupovania a komunikačná matica so 4 riadkami (stakeholder, predmet,
+      forma a nástroj, frekvencia, zodpovedná osoba, účel).
+    - 9. zadanie – marketing: cieľová skupina (vysokoškoláci 19 – 26 rokov),
+      stratégia „Tatranský budíček“ (Instagram a TikTok + malí tvorcovia +
+      výzva #TatraBudič), grafický výstup (plagát A3 a 4 príspevky na
+      Instagram), guerilla nápad (záveska „Nerušiť / Prebuď sa ako Tatry“
+      na dvere izieb na internáte) a transparentné uvedenie použitej AI.
     - PDF sú hotové súbory. Údaje, z ktorých vznikli, sú v
-      `lib/businessCaseContent.ts`, `lib/financeContent.ts` a
-      `lib/riskContent.ts` (web ich nepoužíva); po ich zmene sa PDF samo
-      neprepíše, treba ho vygenerovať znova.
+      `lib/businessCaseContent.ts`, `lib/financeContent.ts`,
+      `lib/riskContent.ts`, `lib/communicationContent.ts` a
+      `lib/marketingContent.ts` (web ich
+      nepoužíva); po ich zmene sa PDF samo neprepíše, treba ho vygenerovať
+      znova.
 - **Kontakt / objednávka** – formulár (meno, email, množstvo, správa) →
   `POST /api/orders`; **platby nie sú implementované** (v súlade so zadaním)
 
@@ -247,8 +263,8 @@ výkon stránky. Riešenie:
   → Produkt (biela) → Naša ponuka (svetlá) → Výhody (svetlá) → O nás (zelená tma)
   → Tím (čierna/striebro) → Zadania: Realizácia (biela, čitateľná pre dlhší text)
   → KPI (zelená tma, dashboard) → SWOT (biela, 4 farebne odlíšené kvadranty)
-  → Gantt (svetlá, horizontálny diagram) → PDF tlačidlá zadaní 5 – 7 (biela,
-  tri karty) → Kontakt (biela, pokojná pre formulár).
+  → Gantt (svetlá, horizontálny diagram) → PDF tlačidlá zadaní 5 – 8 (biela,
+  štyri karty) → Kontakt (biela, pokojná pre formulár).
 
 ## 8. Databáza
 
