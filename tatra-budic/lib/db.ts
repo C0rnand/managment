@@ -41,6 +41,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 export interface Product {
   id: number;
+  slug: string;
   name: string;
   description: string;
   ingredients: string[];
@@ -57,9 +58,30 @@ export interface Order {
   created_at: string;
 }
 
-export type NewOrder = Pick<Order, "customer_name" | "email" | "quantity"> & {
+export interface NewOrderItem {
+  slug: string;
+  quantity: number;
+}
+
+export interface NewOrder {
+  customer_name: string;
+  email: string;
   message?: string;
-};
+  items: NewOrderItem[];
+}
+
+/** Chyba spôsobená neplatným vstupom (nie chyba servera) – API ju vráti ako 400. */
+export class OrderValidationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "OrderValidationError";
+  }
+}
+
+/** Slug produktu, na ktorý sa mapuje starý formát objednávky (len `quantity`). */
+export const DEFAULT_PRODUCT_SLUG = "classic";
+/** Limit z databázy: total_items v jednej objednávke je 1–99. */
+export const MAX_ORDER_QUANTITY = 99;
 
 // ---------------------------------------------------------------------------
 // Supabase klient (server-only)
@@ -95,9 +117,15 @@ if (!supabase) {
 // NUMERIC ako reťazec, nie číslo, aby sa nestratila presnosť – `price` preto
 // treba pri čítaní vždy explicitne previesť na number, inak by napr.
 // `product.price.toFixed(2)` v ProductSection.tsx/Ponuka.tsx zhodilo appku.
+function slugFromName(name: string): string {
+  // "Tatra Budič Classic" -> "classic" (záloha pre riadky bez stĺpca slug)
+  return name.trim().split(/\s+/).pop()?.toLowerCase() ?? "";
+}
+
 function mapProductRow(row: Record<string, unknown>): Product {
   return {
     id: Number(row.id),
+    slug: row.slug ? String(row.slug) : slugFromName(String(row.name)),
     name: String(row.name),
     description: String(row.description),
     ingredients: Array.isArray(row.ingredients) ? (row.ingredients as string[]) : [],
@@ -111,7 +139,7 @@ function mapOrderRow(row: Record<string, unknown>): Order {
     id: Number(row.id),
     customer_name: String(row.customer_name),
     email: String(row.email),
-    quantity: Number(row.quantity),
+    quantity: Number(row.total_items ?? row.quantity),
     message: row.message == null ? undefined : String(row.message),
     created_at: String(row.created_at),
   };
@@ -125,6 +153,7 @@ function mapOrderRow(row: Record<string, unknown>): Order {
 const PRODUCTS: Product[] = [
   {
     id: 1,
+    slug: "classic",
     name: "Tatra Budič Classic",
     description:
       "Prírodný energetický nápoj inšpirovaný Vysokými Tatrami a tradíciou horských bylín.",
@@ -134,6 +163,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: 2,
+    slug: "exotic",
     name: "Tatra Budič Exotic",
     description:
       "Klasické zloženie Tatra Budič obohatené o yuzu a liči – citrusovo-sladký, exotickejší profil.",
@@ -150,6 +180,7 @@ const PRODUCTS: Product[] = [
   },
   {
     id: 3,
+    slug: "tropical",
     name: "Tatra Budič Tropical",
     description:
       "Klasické zloženie Tatra Budič obohatené o mango a marakuju – ovocnejšia, tropická verzia.",
@@ -177,6 +208,8 @@ export async function getProducts(): Promise<Product[]> {
   const { data, error } = await supabase
     .from("products")
     .select("*")
+    .eq("is_active", true)
+    .order("sort_order", { ascending: true })
     .order("id", { ascending: true });
 
   if (error) {
@@ -199,34 +232,89 @@ export async function getProductById(id: number): Promise<Product | undefined> {
   return data ? mapProductRow(data) : undefined;
 }
 
+function normalizeItems(items: NewOrderItem[]): NewOrderItem[] {
+  // Rovnaké príchute sa zlúčia, množstvá musia byť celé čísla >= 1.
+  const merged = new Map<string, number>();
+  for (const item of items) {
+    const quantity = Math.floor(Number(item.quantity));
+    if (!item.slug || !Number.isFinite(quantity) || quantity < 1) {
+      throw new OrderValidationError("Neplatné množstvo v objednávke.");
+    }
+    merged.set(item.slug, (merged.get(item.slug) ?? 0) + quantity);
+  }
+
+  const result = [...merged].map(([slug, quantity]) => ({ slug, quantity }));
+  const total = result.reduce((sum, item) => sum + item.quantity, 0);
+
+  if (result.length === 0) {
+    throw new OrderValidationError("Vyber aspoň jednu plechovku.");
+  }
+  if (total > MAX_ORDER_QUANTITY) {
+    throw new OrderValidationError(`V jednej objednávke môže byť najviac ${MAX_ORDER_QUANTITY} ks.`);
+  }
+  return result;
+}
+
 export async function createOrder(input: NewOrder): Promise<Order> {
+  const items = normalizeItems(input.items);
+  const total = items.reduce((sum, item) => sum + item.quantity, 0);
+
   if (!supabase) {
+    const known = new Set(PRODUCTS.map((product) => product.slug));
+    if (items.some((item) => !known.has(item.slug))) {
+      throw new OrderValidationError("Niektorá z vybraných príchutí už nie je v ponuke.");
+    }
     const order: Order = {
       id: nextOrderId++,
       created_at: new Date().toISOString(),
-      ...input,
+      customer_name: input.customer_name,
+      email: input.email,
+      message: input.message,
+      quantity: total,
     };
     ORDERS.push(order);
     return order;
   }
 
-  const { data, error } = await supabase
-    .from("orders")
-    .insert({
-      customer_name: input.customer_name,
-      email: input.email,
-      quantity: input.quantity,
-      message: input.message ?? null,
-    })
-    .select()
-    .single();
+  // Slugy z formulára sa na serveri preložia na ID produktov v databáze.
+  // Vďaka tomu nezáleží na tom, aké ID majú produkty v konkrétnej databáze.
+  const { data: productRows, error: productError } = await supabase
+    .from("products")
+    .select("id, slug")
+    .eq("is_active", true)
+    .in(
+      "slug",
+      items.map((item) => item.slug)
+    );
+
+  if (productError) {
+    console.error("[lib/db] createOrder: načítanie produktov zlyhalo:", productError.message);
+    throw new Error("Objednávku sa nepodarilo uložiť do databázy.");
+  }
+
+  const idBySlug = new Map((productRows ?? []).map((row) => [String(row.slug), Number(row.id)]));
+  if (items.some((item) => !idBySlug.has(item.slug))) {
+    throw new OrderValidationError("Niektorá z vybraných príchutí už nie je v ponuke.");
+  }
+
+  // create_order vytvorí objednávku + všetky položky v jednej transakcii
+  // a cenu berie z tabuľky products (nie od klienta).
+  const { data, error } = await supabase.rpc("create_order", {
+    p_customer_name: input.customer_name,
+    p_email: input.email,
+    p_message: input.message ?? null,
+    p_items: items.map((item) => ({
+      product_id: idBySlug.get(item.slug),
+      quantity: item.quantity,
+    })),
+  });
 
   if (error) {
     // Tu (na rozdiel od getProducts) vedome NEpadáme späť na mock úložisko –
     // objednávka, ktorá sa "uloží" len do pamäte servera, by sa pri ďalšom
     // nasadení nenávratne stratila a appka by pritom hlásila úspech. Radšej
     // nech API route (app/api/orders/route.ts) vráti chybu, ktorú už vie
-    // zobraziť ContactForm.tsx.
+    // zobraziť formulár.
     console.error("[lib/db] createOrder do Supabase zlyhalo:", error.message);
     throw new Error("Objednávku sa nepodarilo uložiť do databázy.");
   }
