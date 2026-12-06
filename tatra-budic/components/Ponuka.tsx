@@ -1,5 +1,6 @@
 import { getProducts } from "@/lib/db";
 import Reveal from "./Reveal";
+import FlavorButton from "./FlavorButton";
 
 export default async function Ponuka() {
   const products = await getProducts();
@@ -45,6 +46,11 @@ export default async function Ponuka() {
                   <p className="mt-4 text-xs font-medium uppercase tracking-[0.15em] text-emerald-700">
                     {extras.length > 0 ? `+ ${extras.join(" a ")}` : "Pôvodný recept"}
                   </p>
+
+                  <FlavorButton
+                    slug={product.slug}
+                    label={`Predobjednať ${product.name.replace(/^Tatra Budič\s+/i, "")}`}
+                  />
                 </article>
               </Reveal>
             );
