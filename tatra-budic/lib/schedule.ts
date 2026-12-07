@@ -39,11 +39,12 @@ export interface ScheduleTask extends DateRange {
 }
 
 /**
- * Dátum, ku ktorému platí stav úloh (v diagrame zvislá čiara „Stav k …“). Teraz 30. 11. 2026:
- * hotové sú úlohy #1 – #7 (vrátane pripojenia databázy a administrátorského panela), zostáva
- * #8 Testovanie a nasadenie. Pri ďalšej aktualizácii zmeň tento dátum a `status` úloh nižšie.
+ * Dátum, ku ktorému platí stav úloh (v diagrame zvislá čiara „Stav k …“). Teraz 7. 12. 2026:
+ * všetkých 8 úloh je hotových (vrátane databázy, administrátorského panela a záverečného
+ * testovania a nasadenia), projekt je dokončený. Pri ďalšej aktualizácii zmeň tento dátum
+ * a `status` úloh nižšie.
  */
-export const STATUS_DATE = "2026-11-30";
+export const STATUS_DATE = "2026-12-07";
 
 export const TASKS: ScheduleTask[] = [
   {
@@ -122,10 +123,10 @@ export const TASKS: ScheduleTask[] = [
     name: "Testovanie a nasadenie",
     description:
       "Finálne odlaďovanie chýb na rôznych zariadeniach a nasadenie ostrej verzie webu na produkčný server.",
-    start: "2026-12-08",
-    end: "2026-12-15",
-    status: "planned",
-    note: "nadväzuje na #7 · koniec projektu",
+    start: "2026-12-01",
+    end: "2026-12-07",
+    status: "done",
+    note: "nadväzuje na #7 · projekt dokončený",
     baseline: { start: "2026-11-24", end: "2026-12-01" },
   },
 ];

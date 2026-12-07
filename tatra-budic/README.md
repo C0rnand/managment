@@ -150,13 +150,13 @@ npm run lint    # ESLint kontrola
   - **Ako meriame úspech** – 3 KPI karty v dashboard štýle (pozri sekciu 9)
   - **SWOT analýza** *(nové)* – 4 kvadranty (Silné/Slabé stránky, Príležitosti,
     Hrozby), každý so 4 konkrétnymi bodmi k projektu TABU
-  - **Ganttov diagram** *(aktualizované: stav k 30. 11. 2026)* – 8 úloh od
+  - **Ganttov diagram** *(aktualizované: stav k 7. 12. 2026)* – 8 úloh od
     základného webu po testovanie a nasadenie, vyznačená kritická cesta,
-    pôvodné termíny posunutých úloh (tenká čiara) a značka „Stav k 30. 11.“.
-    Hotové sú úlohy #1 – #7 (vrátane pripojenia databázy a administrátorského
-    panela); zostáva #8 a pred ním je rezerva 1. – 7. 12. Po cvičení 9. 11. sa
-    databáza pripájala až 23. 11., preto sú úlohy #6 – #8 posunuté o ≈ 2 týždne
-    a projekt končí 15. 12. 2026 (pôvodne 1. 12. 2026). Všetky dátumy a stavy
+    pôvodné termíny posunutých úloh (tenká čiara) a značka „Stav k 7. 12.“.
+    Hotových je všetkých 8 úloh (vrátane pripojenia databázy, administrátorského
+    panela a záverečného testovania a nasadenia), projekt je dokončený. Po
+    cvičení 9. 11. sa databáza pripájala až 23. 11., preto sú úlohy #6 – #8
+    posunuté a projekt sme dokončili 7. 12. 2026 (pôvodne 1. 12. 2026). Všetky dátumy a stavy
     sú na jednom mieste v `lib/schedule.ts` (konštanta `STATUS_DATE` a `status`
     jednotlivých úloh); Gantt sa po zmene prepočíta sám. PDF zadaní v `public/`
     sú statické súbory a po zmene harmonogramu sa samy neprepíšu (PDF 5. zadania

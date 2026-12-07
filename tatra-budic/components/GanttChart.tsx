@@ -54,6 +54,7 @@ export default function GanttChart() {
   const currentIds = TASKS.filter((task) => task.status === "current").map((task) => `#${task.id}`);
   const nextPlanned = TASKS.find((task) => task.status === "planned");
   const shiftedIds = stats.shiftedIds.map((id) => `#${id}`).join(", ");
+  const allDone = stats.doneCount === stats.total;
 
   // prestávka na kritickej ceste medzi #5 a #6 (ak nejaká vznikla posunom)
   const task5 = TASKS.find((task) => task.id === 5);
@@ -83,11 +84,13 @@ export default function GanttChart() {
             Rozdelenie úloh a časový plán vývoja – od inicializácie repozitára po nasadenie na
             produkčný server. Stav k {formatDMY(STATUS_DATE)}: {stats.doneCount} z {stats.total}{" "}
             úloh je hotových
-            {currentIds.length > 0
-              ? `, prebieha ${currentIds.join(", ")}`
-              : nextPlanned
-                ? `, nasleduje #${nextPlanned.id}`
-                : ""}
+            {allDone
+              ? " – projekt je dokončený"
+              : currentIds.length > 0
+                ? `, prebieha ${currentIds.join(", ")}`
+                : nextPlanned
+                  ? `, nasleduje #${nextPlanned.id}`
+                  : ""}
             .
           </p>
           {stats.shiftedIds.length > 0 && (
@@ -95,7 +98,7 @@ export default function GanttChart() {
               Harmonogram sme posunuli: na cvičení 9. 11. sme prezentovali nový dizajn a príchute a
               databázu {dbDone ? "sme pripojili" : "pripájame"} až po ňom
               {task6 ? ` (${formatDM(task6.end)})` : ""}, preto sa úlohy {shiftedIds}{" "}
-              {dbDone ? "posunuli" : "posúvajú"} približne o dva týždne a projekt končí{" "}
+              {dbDone ? "posunuli" : "posúvajú"} a projekt {allDone ? "sme dokončili" : "končí"}{" "}
               {formatDMY(SCHEDULE_END)} (pôvodne {formatDMY(stats.originalEnd)}).{" "}
               {CRITICAL_PATH.length} z {stats.total} úloh tvorí kritickú cestu; návrh databázy (#3)
               beží súbežne s vylepšovaním UI/UX a kritickú cestu nepredlžuje.
